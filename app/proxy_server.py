@@ -3,7 +3,7 @@ Edge Reverse Proxy & SOC Defense Console (Tách biệt Data Plane và Management
   - Data Plane (0.0.0.0:8080)       : Tiếp nhận lưu lượng công cộng, bảo vệ Origin 127.0.0.1:8000.
                                       Chặn mọi truy cập /_admin/* từ bên ngoài (404).
   - Management Plane (127.0.0.1:9090): Bảng giám sát SOC (/monitor) và API điều khiển chế độ
-                                      phòng thủ (off | l1 | l2 | l1_l2), hoàn toàn cô lập.
+                                      phòng thủ (off | l1 | l2 | l1_l2), chỉ mở trên loopback.
 """
 import asyncio
 import json
@@ -153,7 +153,7 @@ def _waf_block_response(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{status_code} — {title}</title>
+  <title>{status_code} - {title}</title>
   <style>
     body {{ margin:0; font-family:"Segoe UI", system-ui, sans-serif; background:#f8fafc; color:#0f172a; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }}
     .box {{ max-width:520px; width:100%; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:28px; box-shadow:0 8px 24px rgba(15,23,42,0.06); }}
@@ -201,7 +201,7 @@ async def on_shutdown() -> None:
 
 
 # ==============================================================================
-# MANAGEMENT PLANE (127.0.0.1:9090) — Bảng điều khiển SOC & API quản trị nội bộ
+# MANAGEMENT PLANE (127.0.0.1:9090) - Bảng điều khiển SOC & API quản trị nội bộ
 # ==============================================================================
 @admin_app.get("/health")
 async def admin_health():
@@ -261,7 +261,7 @@ MONITOR_HTML = """<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>TechMart Edge Shield — SOC Console (Management Plane :9090)</title>
+  <title>TechMart Edge Shield - SOC Console (Management Plane :9090)</title>
   <style>
     * { box-sizing:border-box; font-family:"Segoe UI", system-ui, sans-serif; }
     body { margin:0; background:#0f172a; color:#e2e8f0; padding:20px; }
@@ -298,7 +298,7 @@ MONITOR_HTML = """<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h2 style="margin:0;">TechMart Edge Shield — SOC Monitoring Console</h2>
+        <h2 style="margin:0;">TechMart Edge Shield - SOC Monitoring Console</h2>
         <div class="sub">Management Plane: 127.0.0.1:9090 &nbsp;|&nbsp; Public Data Plane: 0.0.0.0:8080 &nbsp;|&nbsp; Upstream Origin: 127.0.0.1:8000</div>
         <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; font-size:13px; align-items:center;">
           <span>Chế độ: <span id="modePill" class="pill p-err">OFF</span></span>
@@ -440,7 +440,7 @@ async def admin_monitor():
 
 
 # ==============================================================================
-# DATA PLANE (0.0.0.0:8080) — Cổng lưu lượng công cộng bảo vệ Origin Server
+# DATA PLANE (0.0.0.0:8080) - Cổng lưu lượng công cộng bảo vệ Origin Server
 # ==============================================================================
 @app.api_route("/{full_path:path}", methods=["GET", "POST", "PUT", "DELETE"])
 async def reverse_proxy(full_path: str, request: Request):
@@ -449,7 +449,7 @@ async def reverse_proxy(full_path: str, request: Request):
     query_str = request.url.query
     req_id = uuid.uuid4().hex[:12]
 
-    # Tuyệt đối không cho phép truy cập đường dẫn quản trị hoặc tài liệu API từ cổng công cộng
+    # Chặn truy cập đường dẫn quản trị và tài liệu API từ cổng công cộng
     if (
         path == "/_admin"
         or path.startswith("/_admin/")

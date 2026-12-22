@@ -1,4 +1,4 @@
-"""Cấu hình trung tâm cho hệ thống thực nghiệm DDoS_Lab (Đầy đủ Kịch bản 1 & 2)."""
+"""Cấu hình cổng, ngưỡng phòng thủ L1/L2 và đường dẫn cho DDoS_Lab."""
 import os
 from pathlib import Path
 
@@ -11,7 +11,7 @@ DB_PATH = DATA_DIR / "eshop.db"
 PROXY_LOG_PATH = LOGS_DIR / "proxy_events.jsonl"
 BASELINE_PATH = DATA_DIR / "baseline_profile.json"
 
-# Số lượng sản phẩm SQLite (25.000 dòng ~ 6 MB, đủ tạo tải tìm kiếm thực tế)
+# Số lượng sản phẩm SQLite (25.000 dòng, ~8.7 MB)
 PRODUCT_COUNT = int(os.getenv("PRODUCT_COUNT", "25000"))
 
 # Origin Server (Web bán lẻ TechMart, ẩn sau Reverse Proxy)
@@ -25,7 +25,7 @@ PROXY_HOST = os.getenv("PROXY_HOST", "0.0.0.0")
 PROXY_PORT = int(os.getenv("PROXY_PORT", "8080"))
 PROXY_LOCAL_URL = f"http://127.0.0.1:{PROXY_PORT}"
 
-# SOC Console - Management Plane (cổng quản trị nội bộ tách biệt hoàn toàn)
+# SOC Console - Management Plane (chỉ mở nội bộ)
 ADMIN_HOST = os.getenv("ADMIN_HOST", "127.0.0.1")
 ADMIN_PORT = int(os.getenv("ADMIN_PORT", "9090"))
 ADMIN_LOCAL_URL = f"http://{ADMIN_HOST}:{ADMIN_PORT}"

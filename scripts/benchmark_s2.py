@@ -2,7 +2,7 @@
 Đo định lượng tự động 4 pha cho Kịch bản 2 <-> Phòng ngự 2:
   1_Baseline          (OFF  , không tấn công -> hiệu chuẩn Baseline cho L2)
   2_Under_Attack_S2   (OFF  , 45 bot phân tán x 3 req/s + truy vấn ngẫu nhiên)
-  3_L1_Only_Bypassed  (L1   , chứng minh Rate Limit & Cache bị qua mặt -> 503 ảnh hưởng người dùng thật)
+  3_L1_Only_Bypassed  (L1   , L1 bị qua mặt -> 503 ảnh hưởng người dùng thật)
   4_Mitigated_L1_L2   (L1_L2, Giám sát Baseline phát hiện bất thường + cách ly động bot bằng 403)
 """
 import argparse

@@ -91,7 +91,7 @@ CATEGORY_SPECS = [
         "specs": [
             "Giao tiếp PCIe Gen4 x4 tốc độ đọc lên tới 7000MB/s, tích hợp tản nhiệt nhôm, bảo hành 36 tháng",
             "Chuẩn RAM DDR5 bus 6000MHz độ trễ thấp, hỗ trợ Intel XMP và AMD EXPO, ổn định cao",
-            "Đạt chứng nhận hiệu suất 80 Plus Gold, tụ điện Nhật Bản cao cấp, bảo vệ quá áp và quá dòng toàn diện",
+            "Đạt chứng nhận hiệu suất 80 Plus Gold, tụ điện Nhật Bản, bảo vệ quá áp và quá dòng",
             "Tương thích chuẩn ATX/mATX hiện đại, linh kiện bền bỉ tối ưu cho máy trạm và PC hiệu năng cao",
         ],
     },
@@ -111,7 +111,7 @@ CATEGORY_SPECS = [
             "Kết nối không dây Bluetooth 5.3 và đầu thu 2.4GHz độ trễ thấp, pin sử dụng dài ngày, bảo hành 12 tháng",
             "Thiết kế công thái học chắc chắn, tương thích tốt Windows, macOS, iOS và Android",
             "Công nghệ chống ồn chủ động ANC, âm thanh rõ nét, hộp sạc nhỏ gọn tiện mang theo mỗi ngày",
-            "Hỗ trợ chuẩn sạc nhanh PD 3.0, chip kiểm soát nhiệt độ thông minh an toàn tuyệt đối cho thiết bị",
+            "Hỗ trợ chuẩn sạc nhanh PD 3.0, chip kiểm soát nhiệt độ khi sạc cho thiết bị",
         ],
     },
 ]

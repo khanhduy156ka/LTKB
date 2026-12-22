@@ -1,11 +1,11 @@
 """
-Kịch bản 2 (3.2.2): Tấn công tầng ứng dụng phân tán tốc độ thấp (Low-Rate Distributed Flood).
-Đặc trưng kỹ thuật để vượt qua Phòng ngự 1 (L1):
-  - Giả lập mạng Botnet gồm nhiều nguồn IP độc lập (mặc định 45 IP: 10.20.0.1 .. 10.20.0.45).
-  - Mỗi IP chỉ bắn ~3.0 req/s (THẤP HƠN ngưỡng Rate Limit 8 req/s -> không bao giờ dính 429).
-  - Mỗi yêu cầu gắn thêm chuỗi nhiễu ngẫu nhiên (cache-busting: &r=<nonce>) để vô hiệu hóa TTL Cache.
-  - Tổng lưu lượng cộng dồn (~135 req/s) đi thẳng qua L1, làm bão hòa Concurrency Limit (503) và
-    làm nghẽn Origin. Chỉ bị triệt tiêu khi bật Phòng ngự 2 (L2 Baseline Anomaly & Dynamic Filter).
+Kịch bản 2: Tấn công tầng ứng dụng phân tán tốc độ thấp (Low-Rate Distributed Flood).
+Đặc trưng để đi qua Phòng ngự 1 (L1):
+  - Giả lập nhiều nguồn IP độc lập (mặc định 45 IP: 10.20.0.1 .. 10.20.0.45).
+  - Mỗi IP gửi ~3.0 req/s (thấp hơn ngưỡng Rate Limit 8 req/s nên không bị 429).
+  - Gắn tham số ngẫu nhiên (cache-busting: &r=<nonce>) để vô hiệu hóa TTL Cache.
+  - Tổng lưu lượng cộng dồn (~135 req/s) làm bão hòa Concurrency Limit (503) và
+    tăng tải Origin. Cần bật Phòng ngự 2 (L2) để phát hiện và cách ly động.
 """
 import argparse
 import asyncio

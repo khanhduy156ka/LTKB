@@ -43,10 +43,56 @@ if (-not $ok) {
 }
 
 $lanIp = $null
+$virtualPattern = 'VMware|VMnet|VirtualBox|VBox|WSL|Hyper-V|vEthernet|TAP-Windows|OpenVPN|Loopback|Teredo|Bluetooth'
 try {
-    $lanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" -and $_.PrefixOrigin -ne "WellKnown" } | Select-Object -First 1).IPAddress
+    $routes = Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction Stop |
+        Where-Object { $_.InterfaceAlias -notmatch $virtualPattern } |
+        Sort-Object { [int]$_.RouteMetric + [int]$_.InterfaceMetric }, RouteMetric, InterfaceMetric
+    foreach ($route in $routes) {
+        $adapter = Get-NetAdapter -InterfaceIndex $route.InterfaceIndex -ErrorAction SilentlyContinue
+        if ($adapter) {
+            if ($adapter.Status -ne "Up" -or $adapter.Virtual -eq $true) { continue }
+            if ($adapter.Name -match $virtualPattern -or $adapter.InterfaceDescription -match $virtualPattern) { continue }
+        }
+        $addr = Get-NetIPAddress -InterfaceIndex $route.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.IPAddress -notlike "127.*" -and
+                $_.IPAddress -notlike "169.254.*" -and
+                $_.AddressState -eq "Preferred"
+            } |
+            Select-Object -First 1
+        if ($addr) {
+            $lanIp = $addr.IPAddress
+            break
+        }
+    }
 } catch {
     $lanIp = $null
+}
+
+# Fallback khi may offline hoac khong co default route tren card vat ly
+if (-not $lanIp) {
+    try {
+        $physicalIfs = Get-NetAdapter -ErrorAction Stop |
+            Where-Object {
+                $_.Status -eq "Up" -and
+                $_.Virtual -ne $true -and
+                $_.Name -notmatch $virtualPattern -and
+                $_.InterfaceDescription -notmatch $virtualPattern
+            } |
+            Select-Object -ExpandProperty ifIndex
+        if ($physicalIfs) {
+            $lanIp = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex $physicalIfs -ErrorAction Stop |
+                Where-Object {
+                    $_.IPAddress -notlike "127.*" -and
+                    $_.IPAddress -notlike "169.254.*" -and
+                    $_.AddressState -eq "Preferred"
+                } |
+                Select-Object -First 1).IPAddress
+        }
+    } catch {
+        $lanIp = $null
+    }
 }
 
 Write-Host ""
@@ -56,6 +102,8 @@ Write-Host "Proxy  PID  : $($proxyProc.Id) (Defense: $($DefenseMode.ToUpper()))"
 Write-Host "Web TechMart: http://127.0.0.1:8080/  (Public Data Plane)" -ForegroundColor Yellow
 Write-Host "SOC Console : http://127.0.0.1:9090/  (Management Plane)" -ForegroundColor Yellow
 if ($lanIp) {
-    Write-Host "Demo LAN    : http://${lanIp}:8080/ (mo tu dien thoai cung Wi-Fi)" -ForegroundColor Cyan
+    Write-Host "Demo LAN    : http://${lanIp}:8080/ (mo tu thiet bi cung Wi-Fi)" -ForegroundColor Cyan
+} else {
+    Write-Host "Demo LAN    : Khong phat hien IP LAN kha dung (kiem tra lai bang ipconfig)" -ForegroundColor DarkGray
 }
 Write-Host "======================================================" -ForegroundColor Green

@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 $LabRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $LabRoot
 
-Write-Host "[1/4] Khoi tao moi truong ao Python co lap tai $LabRoot\.venv ..." -ForegroundColor Cyan
+Write-Host "[1/4] Tao moi truong ao Python tai $LabRoot\.venv ..." -ForegroundColor Cyan
 if (-not (Test-Path "$LabRoot\.venv")) {
     python -m venv "$LabRoot\.venv"
 }
@@ -13,7 +13,7 @@ $env:PIP_CACHE_DIR = $PipCache
 $env:PYTHONDONTWRITEBYTECODE = "1"
 
 $PyExe = "$LabRoot\.venv\Scripts\python.exe"
-Write-Host "[2/4] Cai dat thu vien vao .venv (cache nam gon trong $PipCache) ..." -ForegroundColor Cyan
+Write-Host "[2/4] Cai dat thu vien vao .venv (cache: $PipCache) ..." -ForegroundColor Cyan
 & $PyExe -m pip install --upgrade pip --quiet
 & $PyExe -m pip install -r "$LabRoot\requirements.txt"
 

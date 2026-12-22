@@ -1,4 +1,4 @@
-"""Sinh báo cáo HTML trực quan có biểu đồ SVG từ kết quả đo CSV/JSON để đưa vào Chương III."""
+"""Sinh báo cáo HTML có biểu đồ SVG từ kết quả đo CSV/JSON."""
 from html import escape
 from pathlib import Path
 from typing import List
@@ -88,7 +88,7 @@ def build_html_report(title: str, subtitle: str, rows: List[dict], out_path: Pat
     palette = ["#2563eb", "#dc2626", "#d97706", "#16a34a"]
 
     chart_ok = _svg_bar_chart("Tỷ lệ truy cập thành công của người dùng hợp lệ (%)", labels, [r["legit_ok_pct"] for r in rows], "%", palette)
-    chart_p95 = _svg_bar_chart("Độ trễ p95 của người dùng hợp lệ (ms — thấp hơn là tốt hơn)", labels, [r["legit_p95_ms"] for r in rows], "ms", palette)
+    chart_p95 = _svg_bar_chart("Độ trễ p95 của người dùng hợp lệ (ms, thấp hơn là tốt hơn)", labels, [r["legit_p95_ms"] for r in rows], "ms", palette)
     chart_cpu = _svg_bar_chart("Mức tiêu thụ CPU trung bình của Origin Server (%)", labels, [r["origin_cpu_avg_pct"] for r in rows], "%", palette)
     chart_block = _svg_bar_chart(
         "Tổng yêu cầu độc hại bị Proxy chặn (429 + 503 + 403)",
@@ -117,8 +117,8 @@ def build_html_report(title: str, subtitle: str, rows: List[dict], out_path: Pat
     )
 
     title_map = {
-        "KET QUA THUC NGHIEM KICH BAN 1 (HTTP FLOOD - PHONG NGU 1)": "KẾT QUẢ THỰC NGHIỆM KỊCH BẢN 1 (HTTP FLOOD — PHÒNG NGỰ 1)",
-        "KET QUA THUC NGHIEM KICH BAN 2 (LOW-RATE DISTRIBUTED - PHONG NGU 2)": "KẾT QUẢ THỰC NGHIỆM KỊCH BẢN 2 (LOW-RATE DISTRIBUTED — PHÒNG NGỰ 2)",
+        "KET QUA THUC NGHIEM KICH BAN 1 (HTTP FLOOD - PHONG NGU 1)": "KẾT QUẢ THỰC NGHIỆM KỊCH BẢN 1 (HTTP FLOOD - PHÒNG NGỰ 1)",
+        "KET QUA THUC NGHIEM KICH BAN 2 (LOW-RATE DISTRIBUTED - PHONG NGU 2)": "KẾT QUẢ THỰC NGHIỆM KỊCH BẢN 2 (LOW-RATE DISTRIBUTED - PHÒNG NGỰ 2)",
     }
     safe_title = escape(title_map.get(title, title))
     safe_sub = escape(subtitle)

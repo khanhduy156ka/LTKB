@@ -1,7 +1,7 @@
 """
-Kịch bản 1 (3.2.1): Tấn công ngập lụt HTTP cường độ cao (High-Rate HTTP Flood).
-Đặc trưng: 1 nguồn IP (10.0.66.66) bắn hàng loạt yêu cầu song song vào /api/search
-với tốc độ cao -> làm nghẽn Origin khi chưa có bảo vệ, nhưng sẽ bị Phòng ngự 1 (L1) chặn gọn bằng 429/Cache.
+Kịch bản 1: Tấn công ngập lụt HTTP cường độ cao (High-Rate HTTP Flood).
+Đặc trưng: 1 nguồn IP (10.0.66.66) gửi nhiều yêu cầu song song vào /api/search
+với tốc độ cao, làm nghẽn Origin khi tắt phòng thủ và bị L1 chặn bằng 429/Cache.
 """
 import argparse
 import asyncio

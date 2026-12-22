@@ -186,7 +186,7 @@ ESHOP_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechMart — Hệ thống bán lẻ Laptop &amp; Thiết bị Công nghệ</title>
+  <title>TechMart - Hệ thống bán lẻ Laptop &amp; Thiết bị Công nghệ</title>
   <style>
     :root {
       --bg: #f5f6f8;
@@ -305,7 +305,7 @@ ESHOP_HTML = """<!DOCTYPE html>
 <body>
   <div class="topbar">
     <div class="topbar-inner">
-      <div>Hệ thống bán lẻ công nghệ chính hãng — Giao nhanh 2h nội thành Hà Nội &amp; TP.HCM</div>
+      <div>Hệ thống bán lẻ công nghệ chính hãng - Giao nhanh 2h nội thành Hà Nội &amp; TP.HCM</div>
       <div>Hotline mua hàng: 1800.6868 (8:00 - 21:30)</div>
     </div>
   </div>

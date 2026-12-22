@@ -10,14 +10,14 @@ Bộ máy phòng thủ 2 tầng (Defense Engine):
     1) Theo dõi cửa sổ trượt toàn cục (5s) đối chiếu với đường cơ sở (Baseline):
        - Tốc độ truy vấn nặng (/api/search RPS) tăng đột biến so với Baseline.
        - Số lượng nguồn IP độc lập cùng bắn vào /api/search tăng bất thường.
-       - Tỷ lệ truy vấn duy nhất (cache-busting / tham số ngẫu nhiên) tăng vọt.
+       - Tỷ lệ truy vấn duy nhất (cache-busting / tham số ngẫu nhiên) tăng mạnh.
        -> Tính Anomaly Score (0-100) và chuyển trạng thái NORMAL / ELEVATED / UNDER_ATTACK.
     2) Khi hệ thống ở trạng thái UNDER_ATTACK, tự động đánh giá hồ sơ hành vi từng IP:
        - Bot phân tán tốc độ thấp thường: chỉ gọi /api/search (không duyệt trang chủ / chi tiết),
          tỷ lệ truy vấn biến đổi/ngẫu nhiên cao (né cache), gửi liên tục.
        - Người dùng hợp lệ: có duyệt trang chủ / xem chi tiết sản phẩm, tìm từ khóa bình thường.
        -> Đưa IP nghi vấn vào danh sách cách ly động (Dynamic Quarantine -> 403 Forbidden) trong 20s,
-          bảo vệ trọn vẹn tài nguyên cho người dùng hợp lệ.
+          để người dùng hợp lệ vẫn truy cập bình thường.
 """
 import json
 import time
