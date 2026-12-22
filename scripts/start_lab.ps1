@@ -102,7 +102,7 @@ Write-Host "Proxy  PID  : $($proxyProc.Id) (Defense: $($DefenseMode.ToUpper()))"
 Write-Host "Web TechMart: http://127.0.0.1:8080/  (Public Data Plane)" -ForegroundColor Yellow
 Write-Host "SOC Console : http://127.0.0.1:9090/  (Management Plane)" -ForegroundColor Yellow
 if ($lanIp) {
-    Write-Host "Demo LAN    : http://${lanIp}:8080/ (mo tu thiet bi cung Wi-Fi)" -ForegroundColor Cyan
+    Write-Host "Demo LAN    : http://${lanIp}:8080/ (mo tu thiet bi cung mang LAN)" -ForegroundColor Cyan
 } else {
     Write-Host "Demo LAN    : Khong phat hien IP LAN kha dung (kiem tra lai bang ipconfig)" -ForegroundColor DarkGray
 }

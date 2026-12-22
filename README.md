@@ -124,6 +124,7 @@ python -m venv .venv
 Khi khởi chạy xong, script in PID của Origin/Proxy, địa chỉ `Web TechMart` (`http://127.0.0.1:8080/`), `SOC Console` (`http://127.0.0.1:9090/`) và dòng `Demo LAN` nếu tìm được card mạng vật lý đang hoạt động (tự ưu tiên card giữ default route `0.0.0.0/0` và bỏ qua card ảo như VMware VMnet1/VMnet8, VirtualBox, WSL, Hyper-V, vEthernet, OpenVPN/TAP).
 
 Mở hai cửa sổ trình duyệt để theo dõi trực tiếp:
+
 - Bên trái: `http://127.0.0.1:8080/` (TechMart - Data Plane)
 - Bên phải: `http://127.0.0.1:9090/` (SOC Console - Management Plane, có 4 nút chuyển nóng `BYPASS (OFF)`, `CHỈ L1`, `CHỈ L2`, `ĐA LỚP L1 + L2`)
 
@@ -140,30 +141,32 @@ curl.exe -s -o NUL -w "GET :8080/_admin/stats -> HTTP %{http_code}`n" http://127
 
 Kết quả đúng: `:8080/` và `:9090/` trả `200`; ba đường dẫn `/docs`, `/_admin`, `/_admin/stats` trên `:8080` đều trả `404`.
 
-## 5. Truy cập thử từ điện thoại qua Wi-Fi / Hotspot 4G
+## 5. Truy cập thử từ thiết bị khác trong mạng LAN
 
-Proxy đã lắng nghe trên `0.0.0.0:8080` nên điện thoại dùng chung mạng Wi-Fi hoặc cùng Hotspot 4G với máy tính có thể mở trang TechMart. Trang SOC `:9090` vẫn chỉ mở trên `127.0.0.1` của máy tính.
+Proxy đã lắng nghe trên `0.0.0.0:8080` nên các thiết bị khác (máy tính khác, điện thoại, máy tính bảng) dùng chung mạng LAN, Wi-Fi hoặc Hotspot với máy chủ chạy lab đều có thể mở trang TechMart. Trang SOC `:9090` vẫn chỉ mở trên `127.0.0.1` của máy chạy lab.
 
-1. Lấy địa chỉ IPv4 thật của máy tính: dùng địa chỉ in ở dòng `Demo LAN` khi chạy `start_lab.ps1`, hoặc chạy `ipconfig` trong PowerShell/CMD và xem mục `IPv4 Address` dưới adapter `Wireless LAN adapter Wi-Fi` (bỏ qua các adapter `VMware Network Adapter VMnet1`, `VMnet8`, `vEthernet`).
-2. Nếu điện thoại không tải được trang do tường lửa Windows chặn, mở PowerShell với quyền Administrator và thêm rule tạm cho cổng `8080`:
+1. Lấy địa chỉ IPv4 thật của máy chạy lab: dùng địa chỉ ở dòng `Demo LAN` do `start_lab.ps1` in ra, hoặc chạy `ipconfig` trong PowerShell/CMD và xem mục `IPv4 Address` dưới `Wireless LAN adapter Wi-Fi` hoặc `Ethernet adapter` (bỏ qua các adapter ảo như `VMware Network Adapter VMnet1`, `VMnet8`, `vEthernet`).
+2. Nếu thiết bị khác không tải được trang do Windows Firewall chặn, mở PowerShell với quyền Administrator và thêm rule tạm cho cổng `8080`:
 
-```powershell
-New-NetFirewallRule -DisplayName "DDoS_Lab_8080_Temp" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8080 -Profile Private
-```
+   ```powershell
+   New-NetFirewallRule -DisplayName "DDoS_Lab_8080_Temp" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8080 -Profile Private
+   ```
 
-3. Trên điện thoại, mở trình duyệt và truy cập:
+   Lưu ý: rule trên chỉ áp dụng khi mạng đang ở hồ sơ `Private`. Nếu Windows đặt mạng hiện tại là `Public` (kiểm tra bằng `Get-NetConnectionProfile`), chuyển mạng đó sang `Private` hoặc đổi tham số trong lệnh trên thành `-Profile Any`.
 
-```text
-http://<IP-Wi-Fi>:8080/
-```
+3. Trên thiết bị test cùng mạng, mở trình duyệt và truy cập:
 
-(Nếu mạng Wi-Fi công cộng/trường học bật AP Isolation chặn các thiết bị thấy nhau, chuyển sang phát Hotspot 4G từ điện thoại rồi cho máy tính bắt vào Hotspot đó.)
+   ```text
+   http://<IP-LAN>:8080/
+   ```
+
+   Nếu mạng Wi-Fi chung (quán cà phê, trường học, công ty) bật AP Isolation chặn các thiết bị giao tiếp trực tiếp, hãy chuyển sang nối các thiết bị qua cùng một mạng Hotspot hoặc mạng LAN riêng.
 
 4. Sau khi thử xong, gỡ rule Firewall tạm:
 
-```powershell
-Remove-NetFirewallRule -DisplayName "DDoS_Lab_8080_Temp"
-```
+   ```powershell
+   Remove-NetFirewallRule -DisplayName "DDoS_Lab_8080_Temp"
+   ```
 
 ## 6. Chạy 2 kịch bản thực nghiệm (S1 và S2)
 
