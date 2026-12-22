@@ -170,30 +170,33 @@ Proxy đã lắng nghe trên `0.0.0.0:8080` nên các thiết bị khác (máy t
 
 ## 6. Chạy 2 kịch bản thực nghiệm (S1 và S2)
 
-### 6.1. Kịch bản S1: High-Rate HTTP Flood
+### 6.1. Kịch bản S1: High-Rate Distributed HTTP Flood
 
-Một IP giả lập (`10.0.66.66`) mở `60` kết nối đồng thời gọi liên tục `/api/search?q=<từ-khóa>&sort=relevance` (xoay vòng 10 từ khóa), làm nghẽn pool 4 luồng DB khi tắt phòng thủ.
+Giả lập `6` IP bot (`10.10.0.1` đến `10.10.0.6` qua header `X-Simulated-IP`), chia đều `60` kết nối đồng thời gọi liên tục `/api/search?q=<từ-khóa>&sort=relevance` (xoay vòng 10 từ khóa cố định, không gắn tham số né cache `&r=`), làm nghẽn pool 4 luồng DB khi tắt phòng thủ.
 
 ```powershell
 # Chạy benchmark tự động 3 pha (1_Baseline -> 2_Under_Attack_S1 -> 3_Mitigated_L1)
 .\scripts\run_s1_benchmark.ps1
 
 # Hoặc đổi tham số
-.\scripts\run_s1_benchmark.ps1 -Duration 20 -LegitRPS 3.0 -AttackConcurrency 60
+.\scripts\run_s1_benchmark.ps1 -Duration 20 -LegitRPS 3.0 -AttackConcurrency 60 -Bots 6
 
 # Hoặc chỉ bắn lưu lượng S1 để quan sát trên SOC
-.\scripts\attack_s1.ps1 -Duration 20 -Concurrency 60 -Target "http://127.0.0.1:8080" -AttackerIP "10.0.66.66"
+.\scripts\attack_s1.ps1 -Duration 20 -Concurrency 60 -Bots 6 -Target "http://127.0.0.1:8080"
+
+# Trường hợp muốn chạy 1 nguồn IP cố định (tùy chọn -AttackerIP chỉ có hiệu lực khi -Bots 1)
+.\scripts\attack_s1.ps1 -Duration 20 -Concurrency 60 -Bots 1 -AttackerIP "10.0.66.66" -Target "http://127.0.0.1:8080"
 ```
 
-Kết quả tham chiếu S1 (`Duration=20s/pha`, `Legit=3.0 req/s`, `AttackConcurrency=60`):
+Kết quả tham chiếu S1 (`Duration=20s/pha`, `Legit=3.0 req/s`, `AttackConcurrency=60`, `Bots=6`):
 
 | Pha | Chế độ | Legit OK | Search OK | p50 | p95 | Attack Sent (RPS) | 429 | 503 | 403 | Cache Hit | CPU Origin |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `1_Baseline` | OFF | 100.00% | 100.00% | 6.54 ms | 51.15 ms | 0 (0.0) | 0 | 0 | 0 | 0 | 0.20% |
-| `2_Under_Attack_S1` | OFF | 100.00% | 100.00% | 1,853.36 ms | 2,086.45 ms | 665 (33.25) | 0 | 0 | 0 | 0 | 8.22% |
-| `3_Mitigated_L1` | L1 | 100.00% | 100.00% | 44.75 ms | 124.29 ms | 3,598 (179.90) | 3,424 | 10 | 0 | 163 | 0.27% |
+| `1_Baseline` | OFF | 100.00% | 100.00% | 13.09 ms | 65.74 ms | 0 (0.0) | 0 | 0 | 0 | 0 | 0.17% |
+| `2_Under_Attack_S1` | OFF | 100.00% | 100.00% | 2,357.47 ms | 2,663.12 ms | 528 (26.40) | 0 | 0 | 0 | 0 | 8.15% |
+| `3_Mitigated_L1` | L1 | 100.00% | 100.00% | 140.91 ms | 218.39 ms | 1,403 (70.15) | 376 | 55 | 0 | 968 | 0.28% |
 
-Khi không bật phòng thủ, p95 tăng từ `51.15 ms` lên `2,086.45 ms` (~40,8 lần) và CPU Origin tăng lên `8.22%`. Bật L1 chặn `3,424` request bằng `429`, trả `163` request từ cache, đưa p95 về `124.29 ms` và CPU Origin về `0.27%`.
+Khi không bật phòng thủ, p95 tăng từ `65.74 ms` lên `2,663.12 ms` (~40,5 lần) và CPU Origin tăng từ `0.17%` lên `8.15%`. Bật L1 chặn `376` request vượt ngưỡng tốc độ bằng `429`, giảm tải `55` request bằng `503` khi tranh chấp cache lúc mới nạp/hết TTL và phục vụ `968` request từ cache, giữ `Legit OK` và `Search OK` ở `100.00%`, đưa p95 về `218.39 ms` và CPU Origin về `0.28%`.
 
 ### 6.2. Kịch bản S2: Low-Rate Distributed Flood
 

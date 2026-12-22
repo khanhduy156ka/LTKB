@@ -1,7 +1,8 @@
 param(
     [int]$Duration = 20,
     [double]$LegitRPS = 3.0,
-    [int]$AttackConcurrency = 60
+    [int]$AttackConcurrency = 60,
+    [int]$Bots = 6
 )
 $ErrorActionPreference = "Stop"
 $LabRoot = Split-Path -Parent $PSScriptRoot
@@ -15,4 +16,4 @@ try {
     & "$PSScriptRoot\start_lab.ps1" -DefenseMode off
 }
 
-& $PyExe -m scripts.benchmark_s1 --duration $Duration --legit-rps $LegitRPS --attack-concurrency $AttackConcurrency
+& $PyExe -m scripts.benchmark_s1 --duration $Duration --legit-rps $LegitRPS --attack-concurrency $AttackConcurrency --bots $Bots

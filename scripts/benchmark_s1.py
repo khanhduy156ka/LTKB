@@ -1,8 +1,8 @@
 """
 Đo định lượng tự động 3 pha cho Kịch bản 1 <-> Phòng ngự 1:
   1_Baseline        (OFF, không tấn công)
-  2_Under_Attack_S1 (OFF, HTTP Flood cường độ cao)
-  3_Mitigated_L1    (L1 , HTTP Flood cường độ cao -> chặn bằng Rate Limit + Cache + Concurrency)
+  2_Under_Attack_S1 (OFF, High-Rate Distributed HTTP Flood nhiều bot IP)
+  3_Mitigated_L1    (L1 , High-Rate Distributed HTTP Flood -> chặn bằng Rate Limit + Cache + Concurrency)
 """
 import argparse
 import asyncio
@@ -19,7 +19,7 @@ from scripts.benchmark_common import (
 from scripts.legit_probe import run_probe
 
 
-async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int) -> None:
+async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int, num_bots: int = 6) -> None:
     origin_pid = read_pid("origin")
     proxy_pid = read_pid("proxy")
 
@@ -31,7 +31,8 @@ async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int)
 
     rows = []
     for phase_name, mode, with_attack in phases:
-        print(f"\n=== Dang chay {phase_name} (Mode={mode.upper()}, Attack={with_attack}, {duration}s) ===")
+        attack_desc = f"True ({num_bots} IP, C={attack_concurrency})" if with_attack else "False"
+        print(f"\n=== Dang chay {phase_name} (Mode={mode.upper()}, Attack={attack_desc}, {duration}s) ===")
         await set_proxy_defense(mode)
         await asyncio.sleep(1.0)
 
@@ -40,7 +41,11 @@ async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int)
             asyncio.create_task(sample_resources(duration, origin_pid, proxy_pid)),
         ]
         if with_attack:
-            tasks.append(asyncio.create_task(run_attack_s1(PROXY_LOCAL_URL, duration, attack_concurrency, "10.0.66.66")))
+            tasks.append(
+                asyncio.create_task(
+                    run_attack_s1(PROXY_LOCAL_URL, duration, attack_concurrency, num_bots=num_bots)
+                )
+            )
 
         done = await asyncio.gather(*tasks)
         legit_res, res_metrics = done[0], done[1]
@@ -69,7 +74,7 @@ async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int)
         }
         rows.append(row)
         print(
-            f"  -> Legit OK: {row['legit_ok_pct']}% | p95: {row['legit_p95_ms']}ms "
+            f"  -> Legit OK: {row['legit_ok_pct']}% | Search OK: {row['legit_search_ok_pct']}% | p95: {row['legit_p95_ms']}ms "
             f"| 429: {row['proxy_429']} | 503: {row['proxy_503']} | Cache: {row['proxy_cache_hit']} | Origin CPU: {row['origin_cpu_avg_pct']}%"
         )
         await asyncio.sleep(2.0)
@@ -77,18 +82,21 @@ async def run_s1_suite(duration: int, legit_rps: float, attack_concurrency: int)
     save_and_print_results(
         prefix="s1",
         title="KET QUA THUC NGHIEM KICH BAN 1 (HTTP FLOOD - PHONG NGU 1)",
-        subtitle=f"Duration={duration}s/pha | Legit={legit_rps} req/s | Attacker Concurrency={attack_concurrency}",
+        subtitle=f"High-Rate Distributed HTTP Flood | Duration={duration}s/pha | Legit={legit_rps} req/s | Botnet={num_bots} IP | Concurrency={attack_concurrency}",
         rows=rows,
     )
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Chay do 3 pha Kich ban 1")
+    parser = argparse.ArgumentParser(description="Chay do 3 pha Kich ban 1 (High-Rate Distributed HTTP Flood)")
     parser.add_argument("--duration", type=int, default=20)
     parser.add_argument("--legit-rps", type=float, default=3.0)
     parser.add_argument("--attack-concurrency", type=int, default=60)
+    parser.add_argument("--bots", type=int, default=6, help="So nguon IP bot gia lap (dai 10.10.0.1..10.10.0.N)")
     args = parser.parse_args()
-    asyncio.run(run_s1_suite(args.duration, args.legit_rps, args.attack_concurrency))
+    if args.bots < 1:
+        parser.error("--bots phai >= 1")
+    asyncio.run(run_s1_suite(args.duration, args.legit_rps, args.attack_concurrency, args.bots))
 
 
 if __name__ == "__main__":
